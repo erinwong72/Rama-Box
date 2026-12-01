@@ -1,0 +1,13 @@
+{
+  "rotations": [
+    {
+      "bond": "b1",
+      "degrees": 30
+    },
+    {
+      "bond": "b2",
+      "degrees": -45
+    }
+  ],
+  "apply_to": "start"
+}

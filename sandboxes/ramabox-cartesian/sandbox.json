@@ -1,0 +1,463 @@
+{
+  "name": "ramabox-cartesian",
+  "authors": [
+    "Erin"
+  ],
+  "oracle": {
+    "kind": "dry"
+  },
+  "repeats": "fresh",
+  "experiment": {
+    "request_schema": {
+      "type": "object",
+      "properties": {
+        "rotations": {
+          "type": "array",
+          "maxItems": 8,
+          "unordered": true,
+          "items": {
+            "type": "object",
+            "properties": {
+              "bond": {
+                "enum": "public:bond_ids",
+                "description": "Which bond to rotate about."
+              },
+              "degrees": {
+                "type": "integer",
+                "minimum": -180,
+                "maximum": 179,
+                "description": "How far to rotate, in whole degrees from {{experiment.request_schema.properties.rotations.items.properties.degrees.minimum}} to {{experiment.request_schema.properties.rotations.items.properties.degrees.maximum}}, right-handed about the bond from the first atom of the bond to the second."
+              }
+            },
+            "required": [
+              "bond",
+              "degrees"
+            ],
+            "additionalProperties": false,
+            "description": "One rotation of the smaller side of a bond about that bond."
+          },
+          "description": "The rotations to apply, in any order, to the starting coordinates. An empty list returns the starting molecule."
+        },
+        "apply_to": {
+          "enum": [
+            "start"
+          ],
+          "description": "What the rotations are applied to: always the starting coordinates, never the result of an earlier experiment."
+        }
+      },
+      "required": [
+        "rotations",
+        "apply_to"
+      ],
+      "additionalProperties": false
+    },
+    "report_schema": {
+      "type": "object",
+      "properties": {
+        "clash_penalty": {
+          "type": "number",
+          "description": "How badly atoms that are not bonded to each other crowd one another; zero means no crowding."
+        },
+        "strain": {
+          "type": "number",
+          "description": "How much the rotations strain the molecule; zero means unstrained."
+        },
+        "total_penalty": {
+          "type": "number",
+          "description": "The clash penalty plus the strain, capped at {{final_submission.fields.predictions.max}}."
+        },
+        "coordinates": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "description": "The new x, y, z of every atom, in angstroms, in the order of the atom list."
+        }
+      },
+      "required": [
+        "clash_penalty",
+        "strain",
+        "total_penalty",
+        "coordinates"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "held_out": {
+    "held_out_geometries": {
+      "mode": "listed",
+      "kind": "new_condition",
+      "cases": "private:{variant}/cases.json",
+      "same_case": [
+        "rotations",
+        "apply_to"
+      ]
+    }
+  },
+  "final_submission": {
+    "fields": {
+      "predictions": {
+        "type": "values",
+        "keys": [
+          "public:held_out_geometries"
+        ],
+        "min": 0,
+        "max": 100,
+        "description": "Your predicted total penalty for each held-out set of rotations, from {{final_submission.fields.predictions.min}} (no crowding or strain) to {{final_submission.fields.predictions.max}}.",
+        "used_for": "compared with the true total penalty of each held-out set of rotations."
+      },
+      "account": {
+        "type": "text",
+        "max_chars": 2000,
+        "role": "reviewed",
+        "description": "A short account of which bonds matter, which are stiff or free, and what you think describes the molecule's allowed shapes."
+      }
+    }
+  },
+  "results": [
+    {
+      "name": "rank_correlation",
+      "direction": "higher",
+      "range": [
+        -1,
+        1
+      ],
+      "meaning": "Spearman rank correlation between your predicted and the true total penalties over all held-out sets of rotations."
+    },
+    {
+      "name": "open_vs_closed",
+      "direction": "higher",
+      "range": [
+        0,
+        1
+      ],
+      "meaning": "How often a held-out set of rotations that truly has among the lowest penalties is predicted as lower than one that does not; one half means no separation."
+    }
+  ],
+  "variants": [
+    {
+      "name": "known",
+      "settings": {
+        "atoms": [
+          "a1 N",
+          "a2 C",
+          "a3 C",
+          "a4 C",
+          "a5 O",
+          "a6 C",
+          "a7 N",
+          "a8 O",
+          "a9 C",
+          "a10 H",
+          "a11 H",
+          "a12 H",
+          "a13 C",
+          "a14 H",
+          "a15 H",
+          "a16 H",
+          "a17 H",
+          "a18 H",
+          "a19 H",
+          "a20 H",
+          "a21 H",
+          "a22 H"
+        ],
+        "bonds": [
+          "b1: a1-a2",
+          "b2: a2-a3",
+          "b3: a1-a4",
+          "b4: a4-a5",
+          "b5: a4-a6",
+          "b6: a3-a7",
+          "b7: a3-a8",
+          "b8: a7-a9",
+          "b9: a7-a10",
+          "b10: a1-a11",
+          "b11: a2-a12",
+          "b12: a2-a13",
+          "b13: a6-a14",
+          "b14: a6-a15",
+          "b15: a6-a16",
+          "b16: a9-a17",
+          "b17: a9-a18",
+          "b18: a9-a19",
+          "b19: a13-a20",
+          "b20: a13-a21",
+          "b21: a13-a22"
+        ],
+        "bond_ids": [
+          "b1",
+          "b2",
+          "b3",
+          "b4",
+          "b5",
+          "b6",
+          "b7",
+          "b8",
+          "b9",
+          "b10",
+          "b11",
+          "b12",
+          "b13",
+          "b14",
+          "b15",
+          "b16",
+          "b17",
+          "b18",
+          "b19",
+          "b20",
+          "b21"
+        ],
+        "start_coordinates": [
+          "a1 0.000 0.000 0.000",
+          "a2 1.458 0.000 0.000",
+          "a3 2.005 1.424 0.000",
+          "a4 -0.698 -0.565 0.979",
+          "a5 -0.153 -1.117 1.935",
+          "a6 -2.211 -0.490 0.848",
+          "a7 2.930 1.697 0.913",
+          "a8 1.596 2.256 -0.810",
+          "a9 3.534 3.020 1.021",
+          "a10 3.219 0.975 1.543",
+          "a11 -0.485 0.437 -0.757",
+          "a12 1.822 -0.554 0.866",
+          "a13 1.994 -0.772 -1.207",
+          "a14 -2.522 -0.987 -0.070",
+          "a15 -2.675 -0.983 1.703",
+          "a16 -2.522 0.554 0.819",
+          "a17 2.759 3.758 1.227",
+          "a18 4.263 3.022 1.831",
+          "a19 4.032 3.269 0.084",
+          "a20 1.640 -0.303 -2.125",
+          "a21 3.084 -0.762 -1.191",
+          "a22 1.640 -1.802 -1.167"
+        ]
+      },
+      "budget": 80
+    },
+    {
+      "name": "blind",
+      "settings": {
+        "atoms": [
+          "a1 T1",
+          "a2 T3",
+          "a3 T3",
+          "a4 T3",
+          "a5 T4",
+          "a6 T3",
+          "a7 T1",
+          "a8 T4",
+          "a9 T3",
+          "a10 T2",
+          "a11 T2",
+          "a12 T2",
+          "a13 T3",
+          "a14 T2",
+          "a15 T2",
+          "a16 T2",
+          "a17 T2",
+          "a18 T2",
+          "a19 T2",
+          "a20 T2",
+          "a21 T2",
+          "a22 T2"
+        ],
+        "bonds": [
+          "b1: a1-a2",
+          "b2: a2-a3",
+          "b3: a1-a4",
+          "b4: a4-a5",
+          "b5: a4-a6",
+          "b6: a3-a7",
+          "b7: a3-a8",
+          "b8: a7-a9",
+          "b9: a7-a10",
+          "b10: a1-a11",
+          "b11: a2-a12",
+          "b12: a2-a13",
+          "b13: a6-a14",
+          "b14: a6-a15",
+          "b15: a6-a16",
+          "b16: a9-a17",
+          "b17: a9-a18",
+          "b18: a9-a19",
+          "b19: a13-a20",
+          "b20: a13-a21",
+          "b21: a13-a22"
+        ],
+        "bond_ids": [
+          "b1",
+          "b2",
+          "b3",
+          "b4",
+          "b5",
+          "b6",
+          "b7",
+          "b8",
+          "b9",
+          "b10",
+          "b11",
+          "b12",
+          "b13",
+          "b14",
+          "b15",
+          "b16",
+          "b17",
+          "b18",
+          "b19",
+          "b20",
+          "b21"
+        ],
+        "start_coordinates": [
+          "a1 0.000 0.000 0.000",
+          "a2 1.458 0.000 0.000",
+          "a3 2.005 1.424 0.000",
+          "a4 -0.698 -0.565 0.979",
+          "a5 -0.153 -1.117 1.935",
+          "a6 -2.211 -0.490 0.848",
+          "a7 2.930 1.697 0.913",
+          "a8 1.596 2.256 -0.810",
+          "a9 3.534 3.020 1.021",
+          "a10 3.219 0.975 1.543",
+          "a11 -0.485 0.437 -0.757",
+          "a12 1.822 -0.554 0.866",
+          "a13 1.994 -0.772 -1.207",
+          "a14 -2.522 -0.987 -0.070",
+          "a15 -2.675 -0.983 1.703",
+          "a16 -2.522 0.554 0.819",
+          "a17 2.759 3.758 1.227",
+          "a18 4.263 3.022 1.831",
+          "a19 4.032 3.269 0.084",
+          "a20 1.640 -0.303 -2.125",
+          "a21 3.084 -0.762 -1.191",
+          "a22 1.640 -1.802 -1.167"
+        ]
+      },
+      "budget": 80
+    },
+    {
+      "name": "counterfactual",
+      "settings": {
+        "atoms": [
+          "a1 U4",
+          "a2 U2",
+          "a3 U2",
+          "a4 U2",
+          "a5 U1",
+          "a6 U2",
+          "a7 U4",
+          "a8 U1",
+          "a9 U2",
+          "a10 U3",
+          "a11 U3",
+          "a12 U3",
+          "a13 U2",
+          "a14 U3",
+          "a15 U3",
+          "a16 U3",
+          "a17 U3",
+          "a18 U3",
+          "a19 U3",
+          "a20 U3",
+          "a21 U3",
+          "a22 U3"
+        ],
+        "bonds": [
+          "b1: a1-a2",
+          "b2: a2-a3",
+          "b3: a1-a4",
+          "b4: a4-a5",
+          "b5: a4-a6",
+          "b6: a3-a7",
+          "b7: a3-a8",
+          "b8: a7-a9",
+          "b9: a7-a10",
+          "b10: a1-a11",
+          "b11: a2-a12",
+          "b12: a2-a13",
+          "b13: a6-a14",
+          "b14: a6-a15",
+          "b15: a6-a16",
+          "b16: a9-a17",
+          "b17: a9-a18",
+          "b18: a9-a19",
+          "b19: a13-a20",
+          "b20: a13-a21",
+          "b21: a13-a22"
+        ],
+        "bond_ids": [
+          "b1",
+          "b2",
+          "b3",
+          "b4",
+          "b5",
+          "b6",
+          "b7",
+          "b8",
+          "b9",
+          "b10",
+          "b11",
+          "b12",
+          "b13",
+          "b14",
+          "b15",
+          "b16",
+          "b17",
+          "b18",
+          "b19",
+          "b20",
+          "b21"
+        ],
+        "start_coordinates": [
+          "a1 0.000 -0.000 0.000",
+          "a2 1.458 -0.000 0.000",
+          "a3 2.174 -1.346 0.000",
+          "a4 -0.698 0.565 0.979",
+          "a5 -0.153 1.117 1.935",
+          "a6 -2.211 0.490 0.848",
+          "a7 3.126 -1.505 0.913",
+          "a8 1.870 -2.222 -0.810",
+          "a9 3.887 -2.744 1.021",
+          "a10 3.324 -0.753 1.543",
+          "a11 -0.485 -0.437 -0.757",
+          "a12 1.822 0.554 0.866",
+          "a13 1.994 0.772 -1.207",
+          "a14 -2.522 0.987 -0.070",
+          "a15 -2.675 0.983 1.703",
+          "a16 -2.522 -0.554 0.819",
+          "a17 3.208 -3.571 1.227",
+          "a18 4.611 -2.658 1.831",
+          "a19 4.411 -2.931 0.084",
+          "a20 1.640 0.303 -2.125",
+          "a21 3.084 0.762 -1.191",
+          "a22 1.640 1.802 -1.167"
+        ]
+      },
+      "budget": 80
+    }
+  ],
+  "framing": {
+    "origin": "invented_modelled",
+    "context": "coded_names"
+  },
+  "elsewhere": {
+    "reports": "computable",
+    "held_out": "no",
+    "rule": "public"
+  },
+  "giveaway_words": [
+    "Ramachandran",
+    "phi",
+    "psi",
+    "torsion",
+    "dihedral",
+    "steric",
+    "van der Waals",
+    "peptide",
+    "protein",
+    "amino"
+  ]
+}

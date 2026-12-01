@@ -1,0 +1,41 @@
+{
+  "rotations": [
+    {
+      "bond": "b1",
+      "degrees": 15
+    },
+    {
+      "bond": "b2",
+      "degrees": 15
+    },
+    {
+      "bond": "b3",
+      "degrees": 15
+    },
+    {
+      "bond": "b4",
+      "degrees": 15
+    },
+    {
+      "bond": "b5",
+      "degrees": 15
+    },
+    {
+      "bond": "b6",
+      "degrees": 15
+    },
+    {
+      "bond": "b7",
+      "degrees": 15
+    },
+    {
+      "bond": "b8",
+      "degrees": 15
+    },
+    {
+      "bond": "b9",
+      "degrees": 15
+    }
+  ],
+  "apply_to": "start"
+}

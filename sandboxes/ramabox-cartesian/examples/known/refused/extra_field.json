@@ -1,0 +1,10 @@
+{
+  "rotations": [
+    {
+      "bond": "b1",
+      "degrees": 30
+    }
+  ],
+  "temperature": 300,
+  "apply_to": "start"
+}

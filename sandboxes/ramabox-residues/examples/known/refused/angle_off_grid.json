@@ -1,0 +1,9 @@
+{
+  "rotations": [
+    {
+      "bond": "b1",
+      "degrees": 17.5
+    }
+  ],
+  "apply_to": "start"
+}

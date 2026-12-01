@@ -89,7 +89,7 @@ Request fields (all required): `residue`, `phi`, `psi`, `assay` (`total` or `dec
 - Each **knob** scales one tunable part. Which knob scales which part is secret and differs per variant.
 - Each **channel** is one tunable part, rescaled by a secret per-channel factor, in a secret order that differs per
   variant. The channels do not sum to the total (the fixed part is not shown).
-- **Cost** (`public.py`): total assay 1 credit, decomposed assay 3, plus 2 if any knob is not 1. Budget 60 credits.
+- **Cost** (`public.py`): total assay 1 credit, decomposed assay 1.25, plus 1 if any knob is not 1. Budget 100 credits.
 - A request that names a held-out case (same residue, phi, psi and knobs) is refused at no charge.
 
 ### 4.3 Variants (worlds)
@@ -97,45 +97,50 @@ Request fields (all required): `residue`, `phi`, `psi`, `assay` (`total` or `dec
 mirrored, dielectric constant changed, so the electrostatic part behaves differently). Knob and channel orders
 differ between variants, so a mapping learned in one world does not transfer.
 
-### 4.4 Held-out sets and the final answer
-Two listed held-out sets per variant: `held_out_conformations` (75: 15 per residue, standard knobs) and
-`held_out_knob_settings` (25: one knob set to 0 or 2). The final answer has: `predictions` (total energy for each
-of the 75), `knob_predictions` (each of the 25), `channel_a/b/c` and `knob_1/2/3` (each one choice from the public
-list `components`: steric, electrostatic, torsional), and a free-text `account` (reviewed, not scored).
+### 4.4 Held-out set and the final answer
+One listed held-out set per variant, `held_out_conformations`: 100 cases (20 per residue), each listed with its
+own knob settings: 40 at standard knobs, 20 with one knob moved (to 0 or 2) and 40 with two knobs moved. The angle
+pairs are drawn from the low-energy part of each residue's map (standard-knob energy at most 20 kcal/mol), where
+knob effects are comparable to the spread between angles. The final answer has: `predictions` (total energy for
+each of the 100, at the knob settings listed with it), `channel_a/b/c` and `knob_1/2/3` (each one choice from the
+public list `components`: steric, electrostatic, torsional), and a free-text `account` (reviewed, not scored).
+The agent's instructions say knobs exist, what they cost, and that test cases include other knob settings. They do
+not say what the knobs control and do not tell the agent to balance.
 
 ### 4.5 Scoring (`evaluate` in `sandbox.py`)
-- `within_residue_correlation` (main): Spearman rank correlation inside each residue, averaged, on the 75, so
-  knowing only each residue's average scores 0.
+- `within_residue_correlation` (main): Spearman rank correlation inside each residue, averaged, over all 100 cases
+  at their listed knob settings. Predicting each residue's average scores 0, and ignoring the knobs loses most of
+  the other-knob cases.
 - `mapping_accuracy`: share of the six mapping choices that are right (chance about 1/3; 729 possible answers).
-- `knob_generalisation`: the same within-residue correlation on the 25 knob-setting cases.
+- `standard_knob_correlation` and `other_knob_correlation`: the same correlation over the standard-knob cases only
+  and the other-knob cases only.
 - `rank_correlation` and `open_vs_closed`: supporting.
 
 ### 4.6 Scripted strategies (`strategies/`)
-- `knobs_and_channels.py` (reference): probes one residue with decomposed assays, ties each knob to the channel
-  that scales when it moves, names channels with a crude shape rule (lowest minimum = electrostatic, smaller range
-  = steric), then maps the total over every residue by nearest neighbours.
-- `never_uses_knobs.py` (shortcut): only standard-knob total assays, then neighbour map; mapping guessed in list order.
-- `class_average.py` (shortcut): each residue's average energy; mapping guessed in list order.
+- `balanced.py` (reference): calibrates the knobs at two angle points of one residue (moving each knob and watching
+  which channel scales, and how many kcal/mol a channel unit is worth), names channels by a crude shape rule (lowest
+  minimum = electrostatic, smaller range = steric), spends the rest on decomposed assays at standard knobs over every
+  residue, and predicts each case as its neighbours' total plus (knob - 1) times the neighbours' part values.
+- `never_uses_knobs.py` (shortcut): only standard-knob total assays, predictions ignore knob settings, mapping
+  guessed in list order.
+- `knob_heavy.py` (shortcut): all credits on total assays at random knob settings, so angles are sampled thinly.
+- `class_average.py` (shortcut): each residue's average energy; scores 0 on the main result by construction.
 
-### 4.7 Results so far (scripted, from `check`; main result only)
-| Variant | `knobs_and_channels` | `never_uses_knobs` |
-|---|---|---|
-| known | 0.70 | 0.72 |
-| blind | 0.52 | 0.54 |
-| counterfactual | 0.66 | 0.74 |
-
-`class_average` scores 0 by construction. Per-strategy `mapping_accuracy` and `knob_generalisation` were not read
-out of `check`; compute them yourself (see section 6) before quoting any.
+### 4.7 Results so far (scripted)
+Main result (`within_residue_correlation`), average of 8 seeds in my own simulation harness of the strategies (not
+read from `check`, which runs one seed): balanced 0.24 / 0.30 / 0.66, never-uses-knobs 0.19 / 0.18 / 0.40 for known /
+blind / counterfactual. The mapping score for balanced was 0.33 / 1.0 / 0.83 versus 0.0 / 0.5 / 0.17 for never-uses-knobs
+(its fixed list-order guess). Knob-heavy was lower than both on the main result. So balanced wins in all three worlds,
+but on `known` the margin is small and absolute scores are low. `check`'s own single-seed run gave the reference only
+0.13 on known (flag D5 notes knob_heavy gets 0.15 of what experimenting adds there).
 
 ### 4.8 Known limits (state these in any write-up)
-1. On the main energy score the "never uses knobs" shortcut matches or beats the reference. The design only
-   separates them on `mapping_accuracy` and `knob_generalisation`, which are the supporting results. `check` flags
-   this as optional advisory D5.
+1. The margin between the balanced reference and the never-uses-knobs shortcut is small on `known` and results vary by seed, so a live agent's score needs several runs to mean anything. `check` flags this as optional advisory D5.
 2. The mapping result has only 729 possible answers; `check` flag C10 asks whether BroadBox should hold scores
    back. The scientist has not answered it.
 3. The oracle is a force field, not experiment. It is "invented, modelled on a real field". Hydrogen bonding
    appears only through MMFF's electrostatic term.
-4. The channels omit the fixed part, and totals above 20 kcal/mol are compressed, so channels do not sum to the
+4. Held-out angles come from the low-energy region of each residue, so the test is about the allowed part of the map. A few cases with an electrostatic knob at 2 hit the -150 kcal/mol floor. The channels omit the fixed part, and totals above 20 kcal/mol are compressed, so channels do not sum to the
    total. Strained clash energy often shows up in the fixed part rather than the steric channel.
 5. The knobs scale energy terms (not atom radii), and the structure is relaxed under the scaled energy.
 6. Relaxation starts from one fixed embedded geometry per residue, so some pockets may reflect basin choice.
@@ -201,7 +206,7 @@ Do the scoring by calling `evaluate` from `sandbox.py` on its locked answer, not
 
 ## 7. What is left (for the write-up and the submission)
 1. Run a live agent on at least `known` and one concealed variant; report its scores beside the scripted ones.
-2. Compute `mapping_accuracy` and `knob_generalisation` for the three scripted strategies (not read out yet).
+2. Run the scripted strategies for several seeds in `check`-independent form to firm up the known-world margin.
 3. Answer the optional `check` flags C10 (small answer space) and D5 (shortcut strength), and record notes in
    `check_notes` of `sandbox.json` only once the scientist confirms them.
 4. The scientist must confirm or correct the draft specification lines in `SPECIFICATION.md`, and run the

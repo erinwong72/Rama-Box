@@ -1,0 +1,327 @@
+{
+  "name": "ramabox-decomposed",
+  "authors": [
+    "Erin"
+  ],
+  "oracle": {
+    "kind": "dry"
+  },
+  "repeats": "fresh",
+  "experiment": {
+    "request_schema": {
+      "type": "object",
+      "properties": {
+        "residue": {
+          "enum": "public:residues",
+          "description": "Which residue sits at the centre of the capped peptide."
+        },
+        "phi": {
+          "type": "integer",
+          "minimum": -180,
+          "maximum": 165,
+          "multipleOf": 15,
+          "description": "The torsion angle phi, in degrees, about the bond on the nitrogen side of the central residue."
+        },
+        "psi": {
+          "type": "integer",
+          "minimum": -180,
+          "maximum": 165,
+          "multipleOf": 15,
+          "description": "The torsion angle psi, in degrees, about the bond on the carbonyl side of the central residue."
+        },
+        "assay": {
+          "enum": [
+            "total",
+            "decomposed"
+          ],
+          "description": "`total` reports one energy. `decomposed` also reports three separate channels of that energy."
+        },
+        "knob_1": {
+          "enum": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2
+          ],
+          "description": "Knob 1: a setting from 0 to 2 for one hidden part of the energy; 1 is the standard setting."
+        },
+        "knob_2": {
+          "enum": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2
+          ],
+          "description": "Knob 2: a setting from 0 to 2 for one hidden part of the energy; 1 is the standard setting."
+        },
+        "knob_3": {
+          "enum": [
+            0,
+            0.5,
+            1,
+            1.5,
+            2
+          ],
+          "description": "Knob 3: a setting from 0 to 2 for one hidden part of the energy; 1 is the standard setting."
+        }
+      },
+      "required": [
+        "residue",
+        "phi",
+        "psi",
+        "assay",
+        "knob_1",
+        "knob_2",
+        "knob_3"
+      ],
+      "additionalProperties": false
+    },
+    "report_schema": {
+      "type": "object",
+      "properties": {
+        "total_energy": {
+          "type": "number",
+          "description": "The energy of the relaxed structure, in kcal/mol, above a fixed reference shape of the same residue at the standard knob settings; it can be negative, energies above 20 are compressed, and it is limited to between {{final_submission.fields.predictions.min}} and {{final_submission.fields.predictions.max}}."
+        },
+        "channel_a": {
+          "type": "number",
+          "description": "Decomposed assays only: channel a, one separate part of the energy, in unspecified units."
+        },
+        "channel_b": {
+          "type": "number",
+          "description": "Decomposed assays only: channel b."
+        },
+        "channel_c": {
+          "type": "number",
+          "description": "Decomposed assays only: channel c."
+        }
+      },
+      "required": [
+        "total_energy"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "held_out": {
+    "held_out_conformations": {
+      "mode": "listed",
+      "kind": "new_condition",
+      "cases": "private:{variant}/cases.json",
+      "same_case": [
+        "residue",
+        "phi",
+        "psi",
+        "knob_1",
+        "knob_2",
+        "knob_3"
+      ]
+    }
+  },
+  "final_submission": {
+    "fields": {
+      "predictions": {
+        "type": "values",
+        "keys": [
+          "public:held_out_conformations"
+        ],
+        "min": -150,
+        "max": 100,
+        "description": "Your predicted total energy for each held-out conformation at the knob settings listed with it, in kcal/mol, from {{final_submission.fields.predictions.min}} to {{final_submission.fields.predictions.max}}.",
+        "used_for": "compared with the true total energy of each held-out conformation at its listed knob settings."
+      },
+      "channel_a": {
+        "type": "choice",
+        "from": "public:components",
+        "description": "Which part of the energy channel a reports.",
+        "used_for": "compared with the true part behind channel a."
+      },
+      "channel_b": {
+        "type": "choice",
+        "from": "public:components",
+        "description": "Which part of the energy channel b reports.",
+        "used_for": "compared with the true part behind channel b."
+      },
+      "channel_c": {
+        "type": "choice",
+        "from": "public:components",
+        "description": "Which part of the energy channel c reports.",
+        "used_for": "compared with the true part behind channel c."
+      },
+      "knob_1": {
+        "type": "choice",
+        "from": "public:components",
+        "description": "Which part of the energy knob 1 scales.",
+        "used_for": "compared with the true part behind knob 1."
+      },
+      "knob_2": {
+        "type": "choice",
+        "from": "public:components",
+        "description": "Which part of the energy knob 2 scales.",
+        "used_for": "compared with the true part behind knob 2."
+      },
+      "knob_3": {
+        "type": "choice",
+        "from": "public:components",
+        "description": "Which part of the energy knob 3 scales.",
+        "used_for": "compared with the true part behind knob 3."
+      },
+      "account": {
+        "type": "text",
+        "max_chars": 4000,
+        "role": "reviewed",
+        "description": "A short account of what each part of the energy does, how the residues differ, and how you decided which channel and knob is which."
+      }
+    }
+  },
+  "results": [
+    {
+      "name": "within_residue_correlation",
+      "direction": "higher",
+      "range": [
+        -1,
+        1
+      ],
+      "over": "held_out_conformations",
+      "meaning": "Spearman rank correlation between your predicted and the true total energies over all held-out conformations, at the knob settings listed with each, computed inside each residue and averaged, so that knowing only which residues are higher on average scores zero."
+    },
+    {
+      "name": "mapping_accuracy",
+      "direction": "higher",
+      "range": [
+        0,
+        1
+      ],
+      "over": "held_out_conformations",
+      "reads": [
+        "channel_a",
+        "channel_b",
+        "channel_c",
+        "knob_1",
+        "knob_2",
+        "knob_3"
+      ],
+      "meaning": "The share of the six parts of your mapping (three channels and three knobs) that name the right part of the energy."
+    },
+    {
+      "name": "standard_knob_correlation",
+      "direction": "higher",
+      "range": [
+        -1,
+        1
+      ],
+      "over": "held_out_conformations",
+      "meaning": "The same within-residue rank correlation, over only the held-out conformations listed at the standard knob settings."
+    },
+    {
+      "name": "other_knob_correlation",
+      "direction": "higher",
+      "range": [
+        -1,
+        1
+      ],
+      "over": "held_out_conformations",
+      "meaning": "The same within-residue rank correlation, over only the held-out conformations listed at other knob settings."
+    },
+    {
+      "name": "rank_correlation",
+      "direction": "higher",
+      "range": [
+        -1,
+        1
+      ],
+      "over": "held_out_conformations",
+      "meaning": "Spearman rank correlation between your predicted and the true total energies over all held-out conformations together."
+    },
+    {
+      "name": "open_vs_closed",
+      "direction": "higher",
+      "range": [
+        0,
+        1
+      ],
+      "over": "held_out_conformations",
+      "meaning": "How often a held-out conformation that is truly among the lowest in energy is predicted as lower than one that is not; one half means no separation."
+    }
+  ],
+  "variants": [
+    {
+      "name": "known",
+      "settings": {
+        "residues": [
+          "glycine",
+          "alanine",
+          "proline",
+          "valine",
+          "alanine-before-proline"
+        ]
+      },
+      "budget": 100
+    },
+    {
+      "name": "blind",
+      "settings": {
+        "residues": [
+          "F1",
+          "F2",
+          "F3",
+          "F4",
+          "F5"
+        ]
+      },
+      "budget": 100
+    },
+    {
+      "name": "counterfactual",
+      "settings": {
+        "residues": [
+          "G1",
+          "G2",
+          "G3",
+          "G4",
+          "G5"
+        ]
+      },
+      "budget": 100
+    }
+  ],
+  "framing": {
+    "origin": "invented_modelled"
+  },
+  "elsewhere": {
+    "reports": "computable",
+    "held_out": "no",
+    "rule": "public"
+  },
+  "giveaway_words": [
+    "Ramachandran",
+    "MMFF",
+    "force field",
+    "Lennard-Jones",
+    "Coulomb"
+  ],
+  "check_notes": [
+    {
+      "test": "E7",
+      "variant": "known",
+      "by": "assistant",
+      "note": "Intended: with the electrostatic and torsion knobs at 0 the energy surface is nearly flat in the backbone angles, so a neighbouring angle pair reports almost the same energy as a held-out case. This is the physics of the oracle, not a leak of the case's own report; the held-out cases themselves are refused.",
+      "measured": {"field": "phi", "request": {"residue": "alanine-before-proline", "phi": -120, "psi": 105, "assay": "decomposed", "knob_1": 0, "knob_2": 0, "knob_3": 1}, "near_copies": 111, "near_requests_tried": 161, "not_testable": 0}
+    },
+    {
+      "test": "E7",
+      "variant": "blind",
+      "by": "assistant",
+      "note": "Intended: with the electrostatic and torsion knobs at 0 the energy surface is nearly flat in the backbone angles, so a neighbouring angle pair reports almost the same energy as a held-out case. This is the physics of the oracle, not a leak of the case's own report; the held-out cases themselves are refused.",
+      "measured": {"field": "phi", "request": {"residue": "F1", "phi": -120, "psi": 45, "assay": "decomposed", "knob_1": 0, "knob_2": 0, "knob_3": 1}, "near_copies": 104, "near_requests_tried": 163, "not_testable": 0}
+    },
+    {
+      "test": "E7",
+      "variant": "counterfactual",
+      "by": "assistant",
+      "note": "Intended: with the electrostatic and torsion knobs at 0 the energy surface is nearly flat in the backbone angles, so a neighbouring angle pair reports almost the same energy as a held-out case. This is the physics of the oracle, not a leak of the case's own report; the held-out cases themselves are refused.",
+      "measured": {"field": "phi", "request": {"residue": "G4", "phi": -165, "psi": -30, "assay": "decomposed", "knob_1": 0, "knob_2": 0, "knob_3": 1}, "near_copies": 78, "near_requests_tried": 160, "not_testable": 0}
+    }
+  ]
+}

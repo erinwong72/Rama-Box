@@ -1,0 +1,59 @@
+{
+ "known": {
+  "residues": {
+   "glycine": "glycine",
+   "alanine": "alanine",
+   "proline": "proline",
+   "valine": "valine",
+   "alanine-before-proline": "alanine-before-proline"
+  },
+  "charges": true,
+  "mirror": false,
+  "noise": 0.3,
+  "offsets": {
+   "glycine": -19.985050036836626,
+   "alanine": -17.52301772322718,
+   "proline": -5.562911619878761,
+   "valine": -13.219846207108583,
+   "alanine-before-proline": -2.793604806752283
+  }
+ },
+ "blind": {
+  "residues": {
+   "F1": "proline",
+   "F2": "glycine",
+   "F3": "alanine-before-proline",
+   "F4": "valine",
+   "F5": "alanine"
+  },
+  "charges": true,
+  "mirror": false,
+  "noise": 0.3,
+  "offsets": {
+   "F1": -5.562911619878761,
+   "F2": -19.985050036836626,
+   "F3": -2.793604806752283,
+   "F4": -13.219846207108583,
+   "F5": -17.52301772322718
+  }
+ },
+ "counterfactual": {
+  "residues": {
+   "G1": "valine",
+   "G2": "alanine",
+   "G3": "proline",
+   "G4": "alanine-before-proline",
+   "G5": "glycine"
+  },
+  "charges": false,
+  "mirror": true,
+  "noise": 0.3,
+  "offsets": {
+   "G1": 17.249549188284828,
+   "G2": 12.595785420958268,
+   "G3": 23.563032400922424,
+   "G4": 23.486884073302363,
+   "G5": 9.382069337077299
+  }
+ }
+}

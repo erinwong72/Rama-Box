@@ -1,0 +1,38 @@
+{
+ "known": {
+  "phi0": -120,
+  "psi0": 130,
+  "scale_far": 0.85,
+  "scale_near": 0.75,
+  "weight": 10.0,
+  "strain": 40.0,
+  "noise": 0.15,
+  "tau": 111.0,
+  "mirror": false,
+  "radius_scale": 1.0
+ },
+ "blind": {
+  "phi0": -120,
+  "psi0": 130,
+  "scale_far": 0.85,
+  "scale_near": 0.75,
+  "weight": 10.0,
+  "strain": 40.0,
+  "noise": 0.15,
+  "tau": 111.0,
+  "mirror": false,
+  "radius_scale": 1.0
+ },
+ "counterfactual": {
+  "phi0": -120,
+  "psi0": 130,
+  "scale_far": 0.85,
+  "scale_near": 0.75,
+  "weight": 10.0,
+  "strain": 40.0,
+  "noise": 0.15,
+  "tau": 118.0,
+  "mirror": true,
+  "radius_scale": 0.95
+ }
+}

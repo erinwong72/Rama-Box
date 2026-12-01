@@ -1,0 +1,83 @@
+{
+ "known": {
+  "residues": {
+   "glycine": "glycine",
+   "alanine": "alanine",
+   "proline": "proline",
+   "valine": "valine",
+   "alanine-before-proline": "alanine-before-proline"
+  },
+  "dielectric": 1.0,
+  "mirror": false,
+  "noise": 0.3,
+  "knob_part": [
+   1,
+   2,
+   0
+  ],
+  "channel_part": [
+   2,
+   0,
+   1
+  ],
+  "channel_scale": [
+   0.6,
+   1.7,
+   2.3
+  ]
+ },
+ "blind": {
+  "residues": {
+   "F1": "proline",
+   "F2": "glycine",
+   "F3": "alanine-before-proline",
+   "F4": "valine",
+   "F5": "alanine"
+  },
+  "dielectric": 1.0,
+  "mirror": false,
+  "noise": 0.3,
+  "knob_part": [
+   0,
+   1,
+   2
+  ],
+  "channel_part": [
+   1,
+   2,
+   0
+  ],
+  "channel_scale": [
+   1.9,
+   0.5,
+   1.3
+  ]
+ },
+ "counterfactual": {
+  "residues": {
+   "G1": "valine",
+   "G2": "alanine",
+   "G3": "proline",
+   "G4": "alanine-before-proline",
+   "G5": "glycine"
+  },
+  "dielectric": 4.0,
+  "mirror": true,
+  "noise": 0.3,
+  "knob_part": [
+   2,
+   0,
+   1
+  ],
+  "channel_part": [
+   0,
+   2,
+   1
+  ],
+  "channel_scale": [
+   0.8,
+   2.1,
+   0.45
+  ]
+ }
+}

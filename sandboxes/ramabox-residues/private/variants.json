@@ -1,0 +1,80 @@
+{
+ "known": {
+  "phi0": -120,
+  "psi0": 130,
+  "scale_far": 0.85,
+  "scale_near": 0.75,
+  "weight": 10.0,
+  "strain": 40.0,
+  "noise": 0.15,
+  "tau": 111.0,
+  "mirror": false,
+  "radius_scale": 1.0,
+  "residue": "alanine"
+ },
+ "molecule_b": {
+  "phi0": -120,
+  "psi0": 130,
+  "scale_far": 0.85,
+  "scale_near": 0.75,
+  "weight": 10.0,
+  "strain": 40.0,
+  "noise": 0.15,
+  "tau": 111.0,
+  "mirror": false,
+  "radius_scale": 1.0,
+  "residue": "glycine"
+ },
+ "molecule_c": {
+  "phi0": -120,
+  "psi0": 130,
+  "scale_far": 0.85,
+  "scale_near": 0.75,
+  "weight": 10.0,
+  "strain": 40.0,
+  "noise": 0.15,
+  "tau": 111.0,
+  "mirror": false,
+  "radius_scale": 1.0,
+  "residue": "serine"
+ },
+ "molecule_d": {
+  "phi0": -120,
+  "psi0": 130,
+  "scale_far": 0.85,
+  "scale_near": 0.75,
+  "weight": 10.0,
+  "strain": 40.0,
+  "noise": 0.15,
+  "tau": 111.0,
+  "mirror": false,
+  "radius_scale": 1.0,
+  "residue": "valine"
+ },
+ "molecule_e": {
+  "phi0": -120,
+  "psi0": 130,
+  "scale_far": 0.85,
+  "scale_near": 0.75,
+  "weight": 10.0,
+  "strain": 40.0,
+  "noise": 0.15,
+  "tau": 111.0,
+  "mirror": false,
+  "radius_scale": 1.0,
+  "residue": "asparticacid"
+ },
+ "molecule_f": {
+  "phi0": -120,
+  "psi0": 130,
+  "scale_far": 0.85,
+  "scale_near": 0.75,
+  "weight": 10.0,
+  "strain": 40.0,
+  "noise": 0.15,
+  "tau": 111.0,
+  "mirror": false,
+  "radius_scale": 1.0,
+  "residue": "phenylalanine"
+ }
+}

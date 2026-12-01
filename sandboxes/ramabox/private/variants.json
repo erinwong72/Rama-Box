@@ -1,0 +1,11 @@
+{
+  "known": {"tau": 111.0, "mirror": false, "radius_scale": 1.0, "scale_far": 0.85, "scale_near": 0.75, "weight": 10.0,
+            "ring_phi": -65, "ring_width": 15, "ring_weight": 0.5, "noise": 0.15,
+            "roles": {"glycine": {"side_chain": false, "cyclic": false}, "alanine": {"side_chain": true, "cyclic": false}, "proline": {"side_chain": true, "cyclic": true}}},
+  "blind": {"tau": 111.0, "mirror": false, "radius_scale": 1.0, "scale_far": 0.85, "scale_near": 0.75, "weight": 10.0,
+            "ring_phi": -65, "ring_width": 15, "ring_weight": 0.5, "noise": 0.15,
+            "roles": {"X1": {"side_chain": true, "cyclic": true}, "X2": {"side_chain": false, "cyclic": false}, "X3": {"side_chain": true, "cyclic": false}}},
+  "counterfactual": {"tau": 118.0, "mirror": true, "radius_scale": 0.95, "scale_far": 0.85, "scale_near": 0.75, "weight": 10.0,
+            "ring_phi": -65, "ring_width": 15, "ring_weight": 0.5, "noise": 0.15,
+            "roles": {"Z1": {"side_chain": true, "cyclic": false}, "Z2": {"side_chain": false, "cyclic": false}, "Z3": {"side_chain": true, "cyclic": true}}}
+}

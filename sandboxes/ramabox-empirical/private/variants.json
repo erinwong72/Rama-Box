@@ -1,0 +1,53 @@
+{
+ "known": {
+  "scale": 7.0,
+  "noise": 0.3,
+  "classes": {
+   "general": "general",
+   "glycine": "glycine",
+   "trans-proline": "transpro",
+   "cis-proline": "cispro",
+   "pre-proline": "prepro",
+   "isoleucine-valine": "ileval"
+  },
+  "transform": {
+   "mirror_phi": false,
+   "shift_phi": 0,
+   "shift_psi": 0
+  }
+ },
+ "blind": {
+  "scale": 7.0,
+  "noise": 0.3,
+  "classes": {
+   "C1": "transpro",
+   "C2": "glycine",
+   "C3": "ileval",
+   "C4": "general",
+   "C5": "cispro",
+   "C6": "prepro"
+  },
+  "transform": {
+   "mirror_phi": false,
+   "shift_phi": 0,
+   "shift_psi": 0
+  }
+ },
+ "counterfactual": {
+  "scale": 7.0,
+  "noise": 0.3,
+  "classes": {
+   "D1": "prepro",
+   "D2": "general",
+   "D3": "cispro",
+   "D4": "glycine",
+   "D5": "ileval",
+   "D6": "transpro"
+  },
+  "transform": {
+   "mirror_phi": true,
+   "shift_phi": 30,
+   "shift_psi": 90
+  }
+ }
+}

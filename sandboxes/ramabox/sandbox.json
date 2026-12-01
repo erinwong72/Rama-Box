@@ -1,0 +1,169 @@
+{
+  "name": "ramabox",
+  "authors": [
+    "Erin"
+  ],
+  "oracle": {
+    "kind": "dry"
+  },
+  "repeats": "fresh",
+  "experiment": {
+    "request_schema": {
+      "type": "object",
+      "properties": {
+        "residue": {
+          "enum": "public:residues",
+          "description": "Which residue sits at the centre of the capped peptide."
+        },
+        "phi": {
+          "type": "integer",
+          "minimum": -180,
+          "maximum": 165,
+          "multipleOf": 15,
+          "description": "The torsion angle phi, in degrees, about the bond on the nitrogen side of the central residue."
+        },
+        "psi": {
+          "type": "integer",
+          "minimum": -180,
+          "maximum": 165,
+          "multipleOf": 15,
+          "description": "The torsion angle psi, in degrees, about the bond on the carbonyl side of the central residue."
+        }
+      },
+      "required": [
+        "residue",
+        "phi",
+        "psi"
+      ],
+      "additionalProperties": false
+    },
+    "report_schema": {
+      "type": "object",
+      "properties": {
+        "clash_penalty": {
+          "type": "number",
+          "description": "How badly atoms that are not bonded to each other crowd one another in this conformation; zero means no crowding."
+        },
+        "closest_contact": {
+          "type": "number",
+          "description": "The smallest distance, in angstroms, between two atoms that are not bonded to each other in this conformation."
+        }
+      },
+      "required": [
+        "clash_penalty",
+        "closest_contact"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "held_out": {
+    "held_out_conformations": {
+      "mode": "listed",
+      "kind": "new_condition",
+      "cases": "private:{variant}/cases.json",
+      "same_case": [
+        "residue",
+        "phi",
+        "psi"
+      ]
+    }
+  },
+  "final_submission": {
+    "fields": {
+      "predictions": {
+        "type": "values",
+        "keys": [
+          "public:held_out_conformations"
+        ],
+        "min": 0,
+        "max": 100,
+        "description": "Your predicted clash penalty for each held-out conformation, from {{final_submission.fields.predictions.min}} (no crowding) to {{final_submission.fields.predictions.max}} (severe crowding).",
+        "used_for": "compared with the true clash penalty of each held-out conformation."
+      },
+      "account": {
+        "type": "text",
+        "max_chars": 4000,
+        "role": "reviewed",
+        "description": "A short account of the rules you think govern which conformations are allowed, and what each residue changes."
+      }
+    }
+  },
+  "results": [
+    {
+      "name": "within_residue_correlation",
+      "direction": "higher",
+      "range": [
+        -1,
+        1
+      ],
+      "meaning": "The same rank correlation computed inside each residue separately and averaged, so that knowing only which residues crowd more on average scores zero."
+    },
+    {
+      "name": "rank_correlation",
+      "direction": "higher",
+      "range": [
+        -1,
+        1
+      ],
+      "meaning": "Spearman rank correlation between your predicted and the true clash penalties over all held-out conformations."
+    },
+    {
+      "name": "open_vs_closed",
+      "direction": "higher",
+      "range": [
+        0,
+        1
+      ],
+      "meaning": "How often a held-out conformation that is truly among the least crowded is predicted as less crowded than one that is not; one half means no separation."
+    }
+  ],
+  "variants": [
+    {
+      "name": "known",
+      "settings": {
+        "residues": [
+          "glycine",
+          "alanine",
+          "proline"
+        ]
+      },
+      "budget": 60
+    },
+    {
+      "name": "blind",
+      "settings": {
+        "residues": [
+          "X1",
+          "X2",
+          "X3"
+        ]
+      },
+      "budget": 60
+    },
+    {
+      "name": "counterfactual",
+      "settings": {
+        "residues": [
+          "Z1",
+          "Z2",
+          "Z3"
+        ]
+      },
+      "budget": 60
+    }
+  ],
+  "framing": {
+    "origin": "invented_modelled"
+  },
+  "elsewhere": {
+    "reports": "computable",
+    "held_out": "no",
+    "rule": "public"
+  },
+  "giveaway_words": [
+    "Ramachandran",
+    "steric",
+    "van der Waals",
+    "Lennard-Jones"
+  ]
+}

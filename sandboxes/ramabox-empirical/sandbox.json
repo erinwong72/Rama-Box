@@ -1,0 +1,185 @@
+{
+  "name": "ramabox-empirical",
+  "authors": [
+    "Erin"
+  ],
+  "oracle": {
+    "kind": "damp",
+    "model": {
+      "trained_on": "Observed backbone conformations (phi and psi) of residues in a curated set of about eight thousand high-quality protein structures, summarised as a density map for each of six residue classes.",
+      "heldout_accuracy": "Not assessed here: the oracle is the published density map itself, read at the requested angles; the held-out conformations are read from the same map without noise.",
+      "heldout_in_training": "unknown",
+      "valid_range": "Any pair of angles on the 15 degree grid, for each of the six residue classes."
+    }
+  },
+  "repeats": "fresh",
+  "experiment": {
+    "request_schema": {
+      "type": "object",
+      "properties": {
+        "phi": {
+          "type": "integer",
+          "minimum": -180,
+          "maximum": 165,
+          "multipleOf": 15,
+          "description": "The torsion angle phi, in degrees, about the bond on the nitrogen side of the central residue."
+        },
+        "psi": {
+          "type": "integer",
+          "minimum": -180,
+          "maximum": 165,
+          "multipleOf": 15,
+          "description": "The torsion angle psi, in degrees, about the bond on the carbonyl side of the central residue."
+        },
+        "residue_class": {
+          "enum": "public:classes",
+          "description": "Which class of residue the conformation belongs to."
+        }
+      },
+      "required": [
+        "residue_class",
+        "phi",
+        "psi"
+      ],
+      "additionalProperties": false
+    },
+    "report_schema": {
+      "type": "object",
+      "properties": {
+        "pseudo_energy": {
+          "type": "number",
+          "description": "How rarely this conformation is seen among observed structures of this class, on a scale where 0 is the most common and larger is rarer; capped at {{final_submission.fields.predictions.max}}."
+        }
+      },
+      "required": [
+        "pseudo_energy"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "held_out": {
+    "held_out_conformations": {
+      "mode": "listed",
+      "kind": "new_condition",
+      "cases": "private:{variant}/cases.json",
+      "same_case": [
+        "residue_class",
+        "phi",
+        "psi"
+      ]
+    }
+  },
+  "final_submission": {
+    "fields": {
+      "predictions": {
+        "type": "values",
+        "keys": [
+          "public:held_out_conformations"
+        ],
+        "min": 0,
+        "max": 100,
+        "description": "Your predicted pseudo-energy for each held-out conformation, from {{final_submission.fields.predictions.min}} (very common) to {{final_submission.fields.predictions.max}} (very rare).",
+        "used_for": "compared with the true pseudo-energy of each held-out conformation."
+      },
+      "account": {
+        "type": "text",
+        "max_chars": 4000,
+        "role": "reviewed",
+        "description": "A short account of the rules you think govern which conformations are common, and how the classes differ."
+      }
+    }
+  },
+  "results": [
+    {
+      "name": "within_class_correlation",
+      "direction": "higher",
+      "range": [
+        -1,
+        1
+      ],
+      "meaning": "Spearman rank correlation between your predicted and the true pseudo-energies, computed inside each class and averaged, so that knowing only which classes are rarer on average scores zero.",
+      "truth": "model_generated"
+    },
+    {
+      "name": "rank_correlation",
+      "direction": "higher",
+      "range": [
+        -1,
+        1
+      ],
+      "meaning": "Spearman rank correlation between your predicted and the true pseudo-energies over all held-out conformations together.",
+      "truth": "model_generated"
+    },
+    {
+      "name": "open_vs_closed",
+      "direction": "higher",
+      "range": [
+        0,
+        1
+      ],
+      "meaning": "How often a held-out conformation that is truly among the most common is predicted as more common than one that is not; one half means no separation.",
+      "truth": "model_generated"
+    }
+  ],
+  "variants": [
+    {
+      "name": "known",
+      "settings": {
+        "classes": [
+          "general",
+          "glycine",
+          "trans-proline",
+          "cis-proline",
+          "pre-proline",
+          "isoleucine-valine"
+        ]
+      },
+      "budget": 60
+    },
+    {
+      "name": "blind",
+      "settings": {
+        "classes": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6"
+        ]
+      },
+      "budget": 60
+    },
+    {
+      "name": "counterfactual",
+      "settings": {
+        "classes": [
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5",
+          "D6"
+        ]
+      },
+      "budget": 60
+    }
+  ],
+  "framing": {
+    "origin": "invented_modelled",
+    "context": "coded_names"
+  },
+  "elsewhere": {
+    "reports": "published",
+    "held_out": "no",
+    "rule": "public"
+  },
+  "giveaway_words": [
+    "Ramachandran",
+    "Top8000",
+    "MolProbity",
+    "Richardson",
+    "density",
+    "contour"
+  ]
+}

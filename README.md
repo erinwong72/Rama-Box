@@ -1,7 +1,8 @@
 # RamaBox
 
-RamaBox is a set of science sandboxes, built for the Broad Institute's BroadBox hackathon, that ask whether an AI
-agent can **discover** the rules of protein backbone geometry by running experiments, rather than recall them based on learned priors during training.
+RamaBox is a set of science sandboxes, built for the Broad Institute's BroadBox hackathon by Erin Wong and Chloe Lee.
+
+It asks whether an AI agent can **discover** the rules of protein backbone geometry by running experiments, rather than recall them based on learned priors during training.
 
 The Ramachandran map says which pairs of backbone torsion angles (phi, psi) a residue can adopt. It was first
 explained by steric exclusion (Ramachandran, Ramakrishnan and Sasisekharan, 1963); later work added residue-specific
